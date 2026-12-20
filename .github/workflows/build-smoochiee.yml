@@ -1,45 +1,22 @@
-name: Build Custom Smoochiee Firmware
+name: Build Smoochiee
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
-    paths:
-      - 'boards/smoochiee-board/**'
-      - 'src/**'
-      - 'platformio.ini'
-      - '.github/workflows/build-smoochiee.yml'
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Cache PlatformIO
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/pip
-            ~/.platformio/.cache
-          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini', 'boards/smoochiee-board/smoochiee-board.ini') }}
-          restore-keys: |
-            ${{ runner.os }}-pio-
-
-      - name: Install PlatformIO
-        run: pip install -U platformio
-
-      - name: Build smoochiee-board only
-        run: pio run -e smoochiee-board
-
-      - name: Upload compiled firmware.bin
-        uses: actions/upload-artifact@v4
+      - run: pip install -U platformio
+      - run: pio run -e smoochiee-board
+      - uses: actions/upload-artifact@v4
         with:
           name: custom-smoochiee-firmware
           path: |
